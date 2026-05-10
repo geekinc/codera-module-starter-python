@@ -1,0 +1,44 @@
+version: "1.0"
+
+module:
+  name: "inventory-api"
+  description: "A starter inventory API module with CRUD endpoints"
+  icon: "package"
+
+runtime: python3.12
+
+build:
+  command: "pip install -r requirements.txt -t ."
+  output: "."
+
+endpoints:
+  - method: GET
+    path: /items
+    handler: handlers/list_items
+    auth: cognito
+    description: "List all items"
+  - method: POST
+    path: /items
+    handler: handlers/create_item
+    auth: cognito
+    description: "Create a new item"
+  - method: GET
+    path: /items/{itemId}
+    handler: handlers/get_item
+    auth: cognito
+    description: "Get a single item by ID"
+
+config:
+  - key: items_table_name
+    label: "Items Table Name"
+    type: string
+    required: false
+    default: "items"
+
+resources:
+  - name: items-table
+    type: dynamodb_table
+    config:
+      partition_key: { name: PK, key_type: S }
+      sort_key: { name: SK, key_type: S }
+      billing_mode: on_demand
